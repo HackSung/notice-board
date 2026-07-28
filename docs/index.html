@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Git &amp; GitHub 실습 가이드 — 학생용</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%0A%20%20%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23121613%22/%3E%0A%20%20%3Cg%20stroke%3D%22%234fcb7d%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%0A%20%20%20%20%3Cline%20x1%3D%2210%22%20y1%3D%229%22%20x2%3D%2210%22%20y2%3D%2223%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2012%20C10%2017%2C%2020%2015%2C%2020%2020%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Ccircle%20cx%3D%2210%22%20cy%3D%229%22%20r%3D%222.6%22%20fill%3D%22%234fcb7d%22/%3E%0A%20%20%3Ccircle%20cx%3D%2210%22%20cy%3D%2223%22%20r%3D%222.6%22%20fill%3D%22%234fcb7d%22/%3E%0A%20%20%3Ccircle%20cx%3D%2220%22%20cy%3D%2221.5%22%20r%3D%222.6%22%20fill%3D%22%234fcb7d%22/%3E%0A%3C/svg%3E%0A" />
+<style>
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: local('JetBrains Mono'), local('JetBrainsMono-Regular');
+  font-weight: 400;
+}
+
+:root {
+  --bg: #f6f7f5;
+  --bg-panel: #ffffff;
+  --bg-code: #0f1613;
+  --text: #1b201d;
+  --text-dim: #5a635e;
+  --text-faint: #8b938e;
+  --border: #dde1de;
+  --border-strong: #c4cac5;
+  --accent: #1f8a4c;
+  --accent-strong: #146638;
+  --accent-bg: #e6f4ea;
+  --amber: #b4790a;
+  --amber-bg: #fbf0dc;
+  --blue: #2461ac;
+  --blue-bg: #e8f0fb;
+  --red: #c14a4a;
+  --code-text: #d8dee2;
+  --code-comment: #6d7a72;
+  --code-string: #9fd897;
+  --code-accent: #6fd39a;
+  --sidebar-bg: #eef0ec;
+}
+
+:root[data-theme="dark"] {
+  --bg: #121613;
+  --bg-panel: #181d19;
+  --bg-code: #0a0e0b;
+  --text: #e6e9e5;
+  --text-dim: #a3aca5;
+  --text-faint: #6c766e;
+  --border: #2a312b;
+  --border-strong: #3a423b;
+  --accent: #4fcb7d;
+  --accent-strong: #6fd39a;
+  --accent-bg: #17281d;
+  --amber: #e0a840;
+  --amber-bg: #2c2312;
+  --blue: #6fa8dc;
+  --blue-bg: #16222f;
+  --red: #d97a7a;
+  --code-text: #d8dee2;
+  --code-comment: #6d7a72;
+  --code-string: #9fd897;
+  --code-accent: #6fd39a;
+  --sidebar-bg: #151915;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121613;
+    --bg-panel: #181d19;
+    --bg-code: #0a0e0b;
+    --text: #e6e9e5;
+    --text-dim: #a3aca5;
+    --text-faint: #6c766e;
+    --border: #2a312b;
+    --border-strong: #3a423b;
+    --accent: #4fcb7d;
+    --accent-strong: #6fd39a;
+    --accent-bg: #17281d;
+    --amber: #e0a840;
+    --amber-bg: #2c2312;
+    --blue: #6fa8dc;
+    --blue-bg: #16222f;
+    --red: #d97a7a;
+    --code-text: #d8dee2;
+    --code-comment: #6d7a72;
+    --code-string: #9fd897;
+    --code-accent: #6fd39a;
+    --sidebar-bg: #151915;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans KR", sans-serif;
+  font-size: 19px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', 'D2Coding', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---------- shell layout ---------- */
+.shell {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+@media (max-width: 980px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  padding: 32px 22px 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 5px;
+}
+
+.brand-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--accent);
+}
+
+.brand-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-size: 14.5px;
+  color: var(--text-faint);
+  margin-bottom: 28px;
+  padding-left: 1px;
+}
+
+.track-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-radius: 8px;
+  margin: 20px 0 10px;
+}
+
+.track-head.git { color: var(--accent-strong); background: var(--accent-bg); }
+.track-head.github { color: var(--blue); background: var(--blue-bg); }
+
+.nav-link {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 9px 10px 9px 16px;
+  border-radius: 7px;
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 16px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.nav-link:hover { background: var(--bg-panel); color: var(--text); }
+
+.nav-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-faint);
+  min-width: 18px;
+}
+
+.sidebar-foot {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-faint);
+  line-height: 1.8;
+}
+
+/* ---------- main content ---------- */
+main {
+  padding: 56px clamp(22px, 5vw, 80px) 140px;
+  max-width: 920px;
+}
+
+.doc-head {
+  margin-bottom: 48px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+
+h1.doc-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(30px, 4.4vw, 40px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 16px;
+  text-wrap: balance;
+}
+
+.doc-desc {
+  color: var(--text-dim);
+  font-size: 18.5px;
+  max-width: 62ch;
+  margin: 0 0 22px;
+}
+
+.meta-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  color: var(--text-faint);
+}
+
+.meta-row b { color: var(--text-dim); font-weight: 600; }
+
+/* coverage map */
+.coverage {
+  margin-top: 24px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+
+.coverage-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 12px;
+}
+
+.coverage-row {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.coverage-row:last-child { margin-bottom: 0; }
+
+.coverage-label {
+  font-size: 14px;
+  color: var(--text-faint);
+  min-width: 70px;
+}
+
+.cmd-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  padding: 4px 11px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.cmd-chip.github { background: var(--blue-bg); color: var(--blue); }
+
+/* ---------- track banner ---------- */
+.track-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 26px;
+  border-radius: 12px;
+  margin: 64px 0 36px;
+}
+
+.track-banner.git { background: var(--accent-bg); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.track-banner.github { background: var(--blue-bg); border: 1px solid color-mix(in srgb, var(--blue) 30%, transparent); }
+
+.track-banner-icon {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.track-banner.git .track-banner-icon { color: var(--accent-strong); }
+.track-banner.github .track-banner-icon { color: var(--blue); }
+
+.track-banner-title {
+  font-size: 23px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.track-banner-desc {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+
+/* module section */
+.module {
+  margin-bottom: 68px;
+  scroll-margin-top: 24px;
+}
+
+.module-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.module-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  color: var(--bg-panel);
+  background: var(--accent);
+  padding: 4px 11px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.module.github .module-num { background: var(--blue); }
+
+h2.module-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.module-goal {
+  color: var(--text-dim);
+  font-size: 17.5px;
+  margin: 10px 0 5px;
+  padding-left: 2px;
+}
+
+.module-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-left: 2px;
+  margin-bottom: 10px;
+  font-size: 15.5px;
+  color: var(--text-faint);
+}
+
+.module-repo .repo-branch {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14.5px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--border);
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.module-cmds {
+  padding-left: 2px;
+  margin-bottom: 26px;
+}
+
+/* beat blocks */
+.beat {
+  border-left: 4px solid var(--border-strong);
+  padding: 18px 24px 20px 26px;
+  margin: 16px 0;
+  border-radius: 0 10px 10px 0;
+  background: var(--bg-panel);
+}
+
+.beat-intro { border-left-color: var(--text-faint); }
+.beat-do { border-left-color: var(--accent); background: var(--accent-bg); }
+.beat-check { border-left-color: var(--amber); background: var(--amber-bg); }
+.beat-warn { border-left-color: var(--red); }
+.beat-note { border-left-color: var(--blue); background: var(--blue-bg); }
+
+.module.github .beat-do { border-left-color: var(--blue); background: var(--blue-bg); }
+
+.beat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.beat-intro .beat-label { color: var(--text-faint); }
+.beat-do .beat-label { color: var(--accent-strong); }
+.module.github .beat-do .beat-label { color: var(--blue); }
+.beat-check .beat-label { color: var(--amber); }
+.beat-warn .beat-label { color: var(--red); }
+.beat-note .beat-label { color: var(--blue); }
+
+.beat p { margin: 0 0 10px; font-size: 17.5px; }
+.beat p:last-child { margin-bottom: 0; }
+.beat ul { margin: 8px 0 0; padding-left: 22px; }
+.beat li { font-size: 17.5px; margin-bottom: 6px; }
+
+.beat a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.beat a:hover { color: var(--accent); }
+.beat a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* code blocks */
+.code {
+  background: var(--bg-code);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin: 12px 0;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16.5px;
+  line-height: 1.85;
+}
+
+.code .ln { display: block; white-space: pre; }
+.code .prompt { color: var(--code-accent); }
+.code .cmd { color: var(--code-text); }
+.code .out { color: var(--code-comment); }
+.code .str { color: var(--code-string); }
+.code .comment { color: var(--code-comment); font-style: italic; }
+.code .hl { color: #f0b45f; font-weight: 700; }
+
+.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist li {
+  position: relative;
+  padding-left: 30px;
+  font-size: 17px;
+  line-height: 1.6;
+  margin-bottom: 11px;
+}
+.checklist li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 2px solid var(--amber);
+  background: transparent;
+}
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
+
+/* branch map */
+.branch-map {
+  margin-top: 24px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+
+.branch-map-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 14px;
+}
+
+.branch-map-scroll { overflow-x: auto; }
+
+table.branch-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+table.branch-table th, table.branch-table td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+table.branch-table th {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+table.branch-table td.b-module {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--accent-strong);
+  white-space: nowrap;
+}
+
+table.branch-table tr.github-row td.b-module { color: var(--blue); }
+
+table.branch-table td.b-branch {
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+table.branch-table td.b-branch code {
+  font-size: 15px;
+}
+
+table.pairing {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16.5px;
+  margin: 12px 0;
+}
+table.pairing th, table.pairing td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+table.pairing th {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+code.mono {
+  font-size: 0.92em;
+  background: var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <line x1="10" y1="9" x2="10" y2="23" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M10 12 C10 17, 20 15, 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="10" cy="9" r="2.8" fill="currentColor"/>
+        <circle cx="10" cy="23" r="2.8" fill="currentColor"/>
+        <circle cx="20" cy="21.5" r="2.8" fill="currentColor"/>
+      </svg>
+      <span class="brand-title">git-workshop</span>
+    </div>
+    <div class="brand-sub">학생용 실습 가이드 · 명령어 30개</div>
+
+    <a class="nav-link" href="#intro"><span class="nav-num mono">00</span> 시작하기</a>
+
+    <div class="track-head git">GIT 실습 · 로컬</div>
+    <a class="nav-link" href="#g1"><span class="nav-num mono">G1</span> 신규 프로젝트 착수</a>
+    <a class="nav-link" href="#g2"><span class="nav-num mono">G2</span> 기능 브랜치와 충돌</a>
+    <a class="nav-link" href="#g2b"><span class="nav-num mono">G2.5</span> 급한 인터럽트</a>
+    <a class="nav-link" href="#g3"><span class="nav-num mono">G3</span> 배포 직전 사고 수습</a>
+    <a class="nav-link" href="#g4"><span class="nav-num mono">G4</span> 핫픽스 이식</a>
+    <a class="nav-link" href="#g4b"><span class="nav-num mono">G4.5</span> 패치 파일 주고받기</a>
+    <a class="nav-link" href="#g5"><span class="nav-num mono">G5</span> 최후의 복구, reflog</a>
+
+    <div class="track-head github">GITHUB 실습 · 원격 협업</div>
+    <a class="nav-link" href="#h1"><span class="nav-num mono">H1</span> 원격 저장소 연결</a>
+    <a class="nav-link" href="#h2"><span class="nav-num mono">H2</span> Fork &amp; PR 릴레이</a>
+    <a class="nav-link" href="#h3"><span class="nav-num mono">H3</span> 동시 작업 충돌 해결</a>
+    <a class="nav-link" href="#h3b"><span class="nav-num mono">H3.5</span> 실수 되돌리기, revert</a>
+    <a class="nav-link" href="#h4"><span class="nav-num mono">H4</span> 릴리스 태깅</a>
+
+    <a class="nav-link" href="#wrap"><span class="nav-num mono">·</span> 마무리 정리</a>
+
+    <div class="sidebar-foot">
+      범례 — <span style="color:var(--accent-strong)">초록</span> 직접 실습하기 ·
+      <span style="color:var(--blue)">파랑</span> 알아두기 ·
+      <span style="color:var(--amber)">황색</span> 확인해보기 ·
+      <span style="color:var(--red)">빨강</span> 주의사항
+    </div>
+  </nav>
+
+  <main>
+    <header class="doc-head" id="intro">
+      <div class="doc-eyebrow mono">STUDENT GUIDE · v1</div>
+      <h1 class="doc-title">Git &amp; GitHub 실습 가이드</h1>
+      <p class="doc-desc">실무에서 매일 쓰는 명령어 30개를 두 파트로 나눠 직접 실습합니다.
+      <b>Git 파트</b>는 혼자 코드를 쌓고 되돌리는 로컬 작업을,
+      <b>GitHub 파트</b>는 여럿이 같은 저장소를 두고 협업하는 방법을 다룹니다.
+      순서대로 따라 하면서 직접 손으로 명령어를 쳐보세요.</p>
+      <div class="meta-row">
+        <span><b>준비물</b> GitHub 계정, git 2.30 이상</span>
+        <span><b>진행 방식</b> 각 모듈을 순서대로 실습</span>
+      </div>
+
+      <div class="coverage">
+        <div class="coverage-title mono">오늘 배우는 명령어 30개</div>
+        <div class="coverage-row">
+          <span class="coverage-label mono">GIT</span>
+          <span class="cmd-chip mono">init</span><span class="cmd-chip mono">config</span>
+          <span class="cmd-chip mono">status</span>
+          <span class="cmd-chip mono">add</span><span class="cmd-chip mono">commit</span>
+          <span class="cmd-chip mono">commit --amend</span>
+          <span class="cmd-chip mono">log</span><span class="cmd-chip mono">diff</span>
+          <span class="cmd-chip mono">branch</span><span class="cmd-chip mono">checkout</span>
+          <span class="cmd-chip mono">switch</span><span class="cmd-chip mono">restore</span>
+          <span class="cmd-chip mono">merge</span><span class="cmd-chip mono">stash</span>
+          <span class="cmd-chip mono">reset</span>
+          <span class="cmd-chip mono">rebase</span><span class="cmd-chip mono">rm</span>
+          <span class="cmd-chip mono">tag</span><span class="cmd-chip mono">cherry-pick</span>
+          <span class="cmd-chip mono">reflog</span><span class="cmd-chip mono">revert</span>
+        </div>
+        <div class="coverage-row">
+          <span class="coverage-label mono">GITHUB</span>
+          <span class="cmd-chip github mono">clone</span><span class="cmd-chip github mono">remote</span>
+          <span class="cmd-chip github mono">fetch</span><span class="cmd-chip github mono">pull</span>
+          <span class="cmd-chip github mono">push</span>
+        </div>
+        <div class="coverage-row">
+          <span class="coverage-label mono">패치 파일</span>
+          <span class="cmd-chip mono">format-patch</span><span class="cmd-chip mono">apply</span>
+          <span class="cmd-chip mono">am</span>
+        </div>
+      </div>
+
+      <div class="branch-map">
+        <div class="branch-map-title mono">저장소 · 브랜치 요약표 — 지금 뭘 해야 할지 헷갈리면 여기를 보세요</div>
+        <div class="branch-map-scroll">
+          <table class="branch-table">
+            <tr>
+              <th>모듈</th><th>저장소</th><th>체크아웃할 브랜치</th><th>이 브랜치의 상태</th>
+            </tr>
+            <tr>
+              <td class="b-module">G1</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch">직접 <code class="mono">git init</code></td>
+              <td>아무것도 없는 빈 폴더에서 시작</td>
+            </tr>
+            <tr>
+              <td class="b-module">G2</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch"><code class="mono">start/g2</code></td>
+              <td>G1 완료 상태. merge 3종류(fast-forward/충돌없는 three-way/충돌나는 three-way)를 순서대로 실습</td>
+            </tr>
+            <tr>
+              <td class="b-module">G2.5</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch"><code class="mono">start/g2b</code></td>
+              <td>G2 완료 (다크모드+배지 충돌 해결 완료)</td>
+            </tr>
+            <tr>
+              <td class="b-module">G3</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch"><code class="mono">start/g3</code></td>
+              <td>오타·debug.log·테스트 커밋 2개가 쌓인 지저분한 상태</td>
+            </tr>
+            <tr>
+              <td class="b-module">G4</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch"><code class="mono">start/g4</code></td>
+              <td>G3 정리 완료. cherry-pick 대상은 <code class="mono">hotfix/notice-crash</code></td>
+            </tr>
+            <tr>
+              <td class="b-module">G4.5</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch"><code class="mono">feature/badge</code> / <code class="mono">start/g4b</code></td>
+              <td>패치 추출용 / 패치 적용용 (짝과 나눠서 진행)</td>
+            </tr>
+            <tr>
+              <td class="b-module">G5</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch"><code class="mono">start/g5</code></td>
+              <td>G4.5 완료 상태. reset --hard는 직접 재현</td>
+            </tr>
+            <tr class="github-row">
+              <td class="b-module">H1</td>
+              <td><code class="mono">notice-board</code> / <code class="mono">team-menu</code></td>
+              <td class="b-branch">내 저장소 push / <code class="mono">team-menu</code> clone</td>
+              <td>내 것을 GitHub에 올리고, 남의 것을 받아보기</td>
+            </tr>
+            <tr class="github-row">
+              <td class="b-module">H2</td>
+              <td><code class="mono">roster</code></td>
+              <td class="b-branch">각자 Fork 후 clone</td>
+              <td>참가자 프로필 추가 후 PR 보내기</td>
+            </tr>
+            <tr class="github-row">
+              <td class="b-module">H3</td>
+              <td><code class="mono">team-menu</code></td>
+              <td class="b-branch">H1에서 clone한 사본 그대로</td>
+              <td>짝과 동시에 push해서 충돌 재현</td>
+            </tr>
+            <tr class="github-row">
+              <td class="b-module">H3.5</td>
+              <td><code class="mono">team-menu</code></td>
+              <td class="b-branch">H3에서 쓰던 사본 그대로</td>
+              <td>이미 push된 실수 커밋을 revert로 되돌리기</td>
+            </tr>
+            <tr class="github-row">
+              <td class="b-module">H4</td>
+              <td><code class="mono">notice-board</code></td>
+              <td class="b-branch">각자 저장소 그대로</td>
+              <td>v1.0.0 태그 생성 후 push</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </header>
+
+    <div class="beat beat-check" style="margin-bottom:44px;">
+      <div class="beat-label">시작 전 확인해보기</div>
+      <ul class="checklist">
+        <li>터미널에서 <code class="mono">git --version</code>을 입력해 2.30 이상인지 확인하세요.</li>
+        <li>GitHub 계정에 로그인되어 있는지, Personal Access Token 또는 <code class="mono">gh auth login</code> 설정이 되어 있는지 확인하세요.</li>
+        <li>강사가 안내한 실습 저장소 3개(<code class="mono">notice-board</code>, <code class="mono">roster</code>, <code class="mono">team-menu</code>) 링크를 미리 받아두세요.</li>
+      </ul>
+    </div>
+
+    <!-- ===================== GIT TRACK ===================== -->
+    <div class="track-banner git">
+      <span class="track-banner-icon mono">◆ GIT</span>
+      <div>
+        <p class="track-banner-title">로컬 히스토리 다루기</p>
+        <p class="track-banner-desc">혼자 작업하는 상황을 가정합니다. 커밋을 쌓고, 브랜치로 실험하고, 실수를 되돌리는 법을 배웁니다.</p>
+      </div>
+    </div>
+
+    <section class="module" id="g1">
+      <div class="module-head">
+        <span class="module-num mono">G1</span>
+        <h2 class="module-title">신규 프로젝트 착수</h2>
+      </div>
+      <p class="module-goal">시나리오: 사내 새 프로젝트를 막 배정받아 로컬 저장소를 세팅하고 첫 몇 개의 커밋을 쌓아봅니다.</p>
+      <p class="module-repo">📁 <code class="mono">notice-board</code> 폴더를 새로 만들어 <code class="mono">git init</code>부터 시작합니다 (별도 저장소 다운로드 불필요)</p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">init</span> <span class="cmd-chip mono">config</span>
+        <span class="cmd-chip mono">status</span>
+        <span class="cmd-chip mono">add</span> <span class="cmd-chip mono">commit</span>
+        <span class="cmd-chip mono">log</span> <span class="cmd-chip mono">diff</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>"사내 공지 게시판" 프로젝트를 처음부터 만들어봅니다. 아직 아무것도 없는 폴더에서 시작해서,
+        오늘 하루 동안 이 저장소를 계속 키워나갈 거예요.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 저장소 초기화와 신원 설정</div>
+        <p>새 프로젝트를 시작할 때, 혹은 새 컴퓨터에서 처음 Git을 쓸 때 항상 하는 작업입니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">mkdir notice-board &amp;&amp; cd notice-board</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git init</span></span>
+<span class="ln"><span class="out">Initialized empty Git repository in .../notice-board/.git/</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git config user.name "본인 이름"</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git config user.email "본인 이메일"</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git config --list</span></span>
+<span class="ln"><span class="out">user.name=본인 이름</span></span>
+<span class="ln"><span class="out">user.email=본인 이메일</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">On branch main</span></span>
+<span class="ln"><span class="out">No commits yet</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · 첫 파일 작성하고 커밋하기</div>
+        <p><code class="mono">README.md</code> 파일을 만들고 <code class="mono"># 사내 공지 게시판</code>이라고 한 줄 써보세요.
+        그리고 아래 순서대로 <code class="mono">status</code>가 어떻게 바뀌는지 눈으로 확인하며 진행합니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">Untracked files: README.md</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add README.md</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">Changes to be committed: README.md</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git commit -m "프로젝트 초기 세팅"</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">3단계 · 파일을 늘려가며 커밋 쌓기</div>
+        <p><code class="mono">notice.html</code>, <code class="mono">style.css</code>를 차례로 만들고 각각 커밋해보세요.
+        커밋 3~4개가 쌓이면 <code class="mono">log</code>로 히스토리를 확인합니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline</span></span>
+<span class="ln"><span class="out">d4e1a02 공지 목록 스타일 추가</span></span>
+<span class="ln"><span class="out">b9f7c31 공지 목록 화면 골격 작성</span></span>
+<span class="ln"><span class="out">a1c0091 프로젝트 초기 세팅</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">4단계 · 수정하기 전에 diff로 확인하는 습관</div>
+        <p>공지 제목 글자수 제한을 30자에서 50자로 바꿔봅니다. 커밋하기 전에 <code class="mono">diff</code>로
+        무엇이 바뀌었는지 항상 확인하는 습관을 들이세요.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git diff</span></span>
+<span class="ln"><span class="out">- &lt;input maxlength="30"&gt;</span></span>
+<span class="ln"><span class="out">+ &lt;input maxlength="50"&gt;</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add notice.html &amp;&amp; git commit -m "공지 제목 글자수 제한 50자로 변경"</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>커밋하기 전에 <code class="mono">git diff</code>를 보지 않고 바로 add/commit하면, 의도치 않은 변경까지 함께 커밋될 수 있습니다. 항상 diff로 한 번 확인하세요.</li>
+          <li><code class="mono">git status</code>는 파일이 Untracked → Staged → Committed 순서로 상태가 바뀌는 걸 알려줍니다. 색이나 문구가 바뀌는 걸 놓치지 마세요.</li>
+          <li><code class="mono">git config</code>를 매 저장소마다 새로 입력하는 게 귀찮다면, <code class="mono">--global</code> 옵션으로 한 번만 전역 설정할 수 있습니다. 다만 회사 계정과 개인 계정을 나눠 써야 한다면 저장소별로 다시 설정해야 합니다.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>옆 사람과 <code class="mono">git log --oneline</code> 화면을 비교해보세요. 커밋 메시지만 보고
+        서로 무슨 작업을 했는지 설명할 수 있나요?</p>
+      </div>
+    </section>
+
+    <div class="beat beat-note" style="margin: 8px 0 40px;">
+      <div class="beat-label">📦 G2부터는 강사가 준비한 저장소로 갈아탑니다</div>
+      <p>지금까지는 직접 <code class="mono">git init</code>으로 저장소를 만들었지만, G2부터는
+      강사가 미리 여러 브랜치를 준비해둔 <code class="mono">notice-board</code> 저장소를
+      <b>clone</b>해서 사용합니다. 방금 만든 폴더는 그대로 두고, 새 폴더에 clone하세요.</p>
+      <div class="code">
+<span class="ln"><span class="comment"># 지금까지 실습한 폴더와 겹치지 않는 새 위치에서 실행</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git clone https://github.com/HackSung/notice-board.git</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">cd notice-board</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git branch -a</span></span>
+<span class="ln"><span class="out">(main, start/g2, start/g2b, start/g3 ... 브랜치가 모두 보이면 정상)</span></span>
+      </div>
+      <p>이후 각 모듈 상단의 📁 안내에 적힌 <code class="mono">git checkout start/gN</code>을
+      실행해서 그 모듈의 시작 상태로 이동하면 됩니다.</p>
+    </div>
+
+    <section class="module" id="g2">
+      <div class="module-head">
+        <span class="module-num mono">G2</span>
+        <h2 class="module-title">기능 브랜치와 충돌</h2>
+      </div>
+      <p class="module-goal">시나리오: "다크모드", "푸터 문구", "알림 배지" 세 기능을 동시에 개발하다 merge의 세 가지 유형을 모두 겪어봅니다.</p>
+      <p class="module-repo">📁 <code class="mono">notice-board</code> 저장소에서 <span class="repo-branch">git checkout start/g2</span></p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">branch</span> <span class="cmd-chip mono">checkout</span>
+        <span class="cmd-chip mono">switch</span> <span class="cmd-chip mono">restore</span>
+        <span class="cmd-chip mono">merge</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>실무에서는 main 브랜치에 바로 작업하지 않습니다. 기능마다 브랜치를 따로 만들어 작업하고,
+        완성되면 합칩니다. merge에는 크게 두 종류가 있습니다 — 브랜치가 갈라진 뒤 한쪽만
+        바뀌었으면 그냥 포인터만 앞으로 미는 <b>fast-forward</b>, 양쪽 다 바뀌었으면 공통
+        조상과 두 브랜치를 비교해서 합치는 <b>three-way merge</b>입니다. three-way는 다시
+        충돌 없이 자동으로 합쳐지는 경우와, 같은 부분을 건드려 충돌하는 경우로 나뉩니다.
+        이번 모듈에서 이 세 가지를 순서대로 다 겪어봅니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 브랜치 만들고 이동하기 (checkout 방식)</div>
+        <p>지금 <code class="mono">start/g2</code> 브랜치에 있는 상태에서 시작합니다. 이 브랜치가
+        오늘의 작업 기준점입니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git branch</span></span>
+<span class="ln"><span class="out">* start/g2</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git branch feature/dark-mode</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git checkout feature/dark-mode</span></span>
+<span class="ln"><span class="out">Switched to branch 'feature/dark-mode'</span></span>
+<span class="ln"><span class="comment"># style.css 상단에 다크모드 변수 추가 후 커밋</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add style.css &amp;&amp; git commit -m "다크모드 색상 변수 추가"</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · 새 명령어 switch로 같은 작업 반복하기</div>
+        <p><code class="mono">start/g2</code>로 돌아와 "알림 배지" 브랜치도 만들어봅니다. 이번엔
+        최신 명령어인 <code class="mono">switch</code>를 써봅니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch start/g2</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch -c feature/badge</span></span>
+<span class="ln"><span class="out">Switched to a new branch 'feature/badge'</span></span>
+<span class="ln"><span class="comment"># style.css 상단에 배지 색상 변수 추가 (다크모드와 같은 줄 근처에!) 후 커밋</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add style.css &amp;&amp; git commit -m "알림 배지 스타일 추가"</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-note">
+        <div class="beat-label">알아두기</div>
+        <p><code class="mono">checkout</code>은 브랜치 이동과 파일 복구를 한 명령어가 함께 처리하다 보니 헷갈리기 쉬웠습니다.
+        그래서 최신 Git은 <code class="mono">switch</code>(브랜치 전용)와 <code class="mono">restore</code>(파일 복구 전용)로
+        역할을 나눴습니다. 회사 코드베이스에서 여전히 <code class="mono">checkout</code>을 쓰는 경우가 많으니
+        둘 다 손에 익혀두면 좋습니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">3단계 · restore로 파일 되돌리기</div>
+        <p>style.css에 실수로 이상한 줄 하나를 추가했다고 가정하고, 커밋하기 전에 되돌려봅니다.</p>
+        <div class="code">
+<span class="ln"><span class="comment"># style.css에 의미없는 테스트 줄 하나 추가 (아직 커밋 전)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">Changes not staged for commit: style.css</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git restore style.css</span></span>
+<span class="ln"><span class="out">(작업 중이던 변경 내용이 마지막 커밋 상태로 되돌아감)</span></span>
+        </div>
+        <p>세 번째 브랜치인 <code class="mono">feature/footer-note</code>는 이미 저장소에
+        준비되어 있습니다. 이 브랜치는 notice.html <b>맨 아래 footer</b> 부분만 건드려서,
+        style.css와는 전혀 겹치지 않습니다. 다만 clone 직후에는 원격에만 있고 아직 내 로컬
+        브랜치로는 안 만들어진 상태이니, 아래처럼 한 번 체크아웃해서 로컬 브랜치를 만들어둡니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch feature/footer-note</span></span>
+<span class="ln"><span class="out">branch 'feature/footer-note' set up to track 'origin/feature/footer-note'.</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch start/g2</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">4단계 · fast-forward merge 겪어보기</div>
+        <p><code class="mono">start/g2</code>와 feature/dark-mode 사이에 start/g2 쪽 변경이
+        하나도 없었기 때문에, Git은 그냥 start/g2의 포인터를 dark-mode 커밋 위치로 옮기기만
+        합니다. 새 커밋도, 비교도 필요 없습니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git checkout start/g2</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git merge feature/dark-mode</span></span>
+<span class="ln"><span class="out">Fast-forward</span></span>
+<span class="ln"><span class="out">style.css | 4 ++++</span></span>
+<span class="ln"><span class="out">1 file changed, 4 insertions(+)</span></span>
+        </div>
+        <p>출력에 <code class="mono">Fast-forward</code>라는 단어가 그대로 찍히는 걸 확인하세요.
+        merge 커밋이 따로 생기지 않고, <code class="mono">git log --oneline</code>을 보면 마치
+        처음부터 순서대로 커밋한 것처럼 일직선으로 보입니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">5단계 · 충돌 없는 three-way merge 겪어보기</div>
+        <p>이번엔 <code class="mono">start/g2</code>와 feature/footer-note 둘 다 각자 커밋이
+        있는 상태입니다. Git은 공통 조상, start/g2, footer-note 세 지점을 비교해서 자동으로
+        합칩니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git merge feature/footer-note</span></span>
+<span class="ln"><span class="out">Merge made by the 'ort' strategy.</span></span>
+<span class="ln"><span class="out"> notice.html | 1 +</span></span>
+<span class="ln"><span class="out"> 1 file changed, 1 insertion(+)</span></span>
+        </div>
+        <p><code class="mono">Merge made by the 'ort' strategy</code>가 바로 three-way merge가
+        실행됐다는 신호입니다. 충돌은 없었지만, fast-forward와 달리 <b>병합 커밋이 새로
+        생겼습니다.</b> <code class="mono">git log --oneline --graph</code>로 보면 두 갈래가
+        하나로 합쳐지는 지점이 보입니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">6단계 · 충돌 나는 three-way merge 겪어보기</div>
+        <p>마지막으로 feature/badge를 합칩니다. 이번엔 style.css의 <b>같은 줄 근처</b>를
+        dark-mode와 badge가 각각 건드렸기 때문에, three-way merge가 자동으로 판단하지 못하고
+        여러분에게 되묻습니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git merge feature/badge</span></span>
+<span class="ln"><span class="out">Auto-merging style.css</span></span>
+<span class="ln"><span class="out">CONFLICT (content): Merge conflict in style.css</span></span>
+<span class="ln"><span class="out">Automatic merge failed; fix conflicts and then commit the result.</span></span>
+        </div>
+        <p>당황하지 말고 style.css 파일을 열어보세요. 아래처럼 충돌 마커가 보일 겁니다.</p>
+        <div class="code">
+<span class="ln"><span class="out">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span></span>
+<span class="ln"><span class="out">--dark-bg: #1a1a1a;</span></span>
+<span class="ln"><span class="out">=======</span></span>
+<span class="ln"><span class="out">--badge-color: #e63946;</span></span>
+<span class="ln"><span class="out">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/badge</span></span>
+        </div>
+        <p>마커를 지우고 두 변수를 모두 남기도록 직접 편집한 다음, 커밋으로 마무리합니다.</p>
+        <div class="code">
+<span class="ln"><span class="comment"># 마커를 지우고 두 줄을 모두 남기도록 손으로 정리</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add style.css</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git commit -m "Merge feature/badge: 다크모드+배지 변수 병합"</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline --graph --all</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-note">
+        <div class="beat-label">알아두기 — 세 가지 merge 비교</div>
+        <table class="pairing">
+          <tr><th>유형</th><th>조건</th><th>출력 신호</th><th>병합 커밋</th></tr>
+          <tr><td>Fast-forward</td><td>한쪽 브랜치만 앞서나감</td><td><code class="mono">Fast-forward</code></td><td>안 생김</td></tr>
+          <tr><td>Three-way (충돌 없음)</td><td>양쪽 다 변경, 겹치는 부분 없음</td><td><code class="mono">Merge made by the 'ort' strategy</code></td><td>생김</td></tr>
+          <tr><td>Three-way (충돌)</td><td>양쪽 다 변경, 같은 부분 겹침</td><td><code class="mono">CONFLICT</code></td><td>생김 (직접 커밋)</td></tr>
+        </table>
+        <p><code class="mono">Auto-merging style.css</code>까지는 5단계와 똑같이 three-way
+        시도를 했다는 뜻입니다. 다만 이번엔 겹치는 부분이 있어서 직접 손으로 해결해야 했을
+        뿐, merge 방식 자체는 5단계와 동일한 three-way입니다.</p>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>충돌 마커(<code class="mono">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code class="mono">=======</code> / <code class="mono">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>)를 지우지 않고 그대로 커밋하면 안 됩니다. 커밋 전에 파일을 다시 열어 마커가 남아있지 않은지 꼭 확인하세요.</li>
+          <li>merge 도중 겁이 나면 언제든 <code class="mono">git merge --abort</code>로 안전하게 되돌아갈 수 있습니다.</li>
+          <li>fast-forward만 겪어봤다면 "merge는 항상 커밋이 안 생긴다"고 오해하기 쉽습니다. 5단계에서 병합 커밋이 새로 생긴 걸 다시 떠올려보세요.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p><code class="mono">git log --oneline --graph --all</code>을 입력해서 fast-forward
+        구간(일직선)과 두 번의 three-way 병합 지점(갈래가 합쳐지는 매듭)이 어떻게 다르게
+        보이는지 확인해보세요.</p>
+      </div>
+    </section>
+
+    <section class="module" id="g2b">
+      <div class="module-head">
+        <span class="module-num mono">G2.5</span>
+        <h2 class="module-title">급한 인터럽트 — stash</h2>
+      </div>
+      <p class="module-goal">시나리오: 다크모드 기능을 한창 작업 중인데, 팀장이 "지금 당장 오타 하나만 고쳐서 배포해달라"고 급하게 요청합니다.</p>
+      <p class="module-repo">📁 G2에서 이어짐 — 새로 체크아웃하지 않고, 방금 만든 <span class="repo-branch">feature/dark-mode</span>에서 계속 진행합니다</p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">stash</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>지금 하던 작업을 커밋하기엔 아직 미완성이고, 그렇다고 브랜치를 바꾸면 변경사항이 꼬일 것
+        같은 상황입니다. 이럴 때 쓰는 게 <code class="mono">stash</code>입니다. 작업 내용을
+        "선반에 잠깐 올려두고" 다른 브랜치에서 급한 일을 처리한 다음, 다시 꺼내옵니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 작업 중인 변경사항을 stash로 치워두기</div>
+        <div class="code">
+<span class="ln"><span class="comment"># feature/dark-mode 브랜치에서 style.css를 한창 수정 중 (미완성, 커밋 전)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">Changes not staged for commit: style.css</span></span>
+<span class="ln"></span>
+<span class="ln"><span class="comment"># 급한 오타 수정을 위해 start/g2b로 가야 하는데, 지금 변경사항 때문에 이동이 막힘</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git stash</span></span>
+<span class="ln"><span class="out">Saved working directory and index state WIP on feature/dark-mode: ...</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">nothing to commit, working tree clean</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · 안전하게 start/g2b로 이동해 급한 수정 처리하기</div>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch start/g2b</span></span>
+<span class="ln"><span class="comment"># notice.html 공지 목록에 "긴급: 오늘 오후 서버 점검" 한 줄 추가 후</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add notice.html &amp;&amp; git commit -m "긴급 공지 추가"</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">3단계 · 원래 하던 작업으로 복귀하기</div>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch feature/dark-mode</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git stash list</span></span>
+<span class="ln"><span class="out">stash@{0}: WIP on feature/dark-mode: ...</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git stash pop</span></span>
+<span class="ln"><span class="out">(선반에 올려뒀던 변경 내용이 그대로 복원됨)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li><code class="mono">stash pop</code>은 꺼내면서 목록에서 지우고, <code class="mono">stash apply</code>는 목록에 남겨둡니다. 여러 개를 쌓아뒀다가 순서가 헷갈리지 않도록, <code class="mono">stash list</code>로 항상 확인하는 습관을 들이세요.</li>
+          <li>stash는 가능하면 "하나만, 짧게" 쓰는 게 좋습니다. 여러 번 쌓아두면 어떤 게 어떤 작업이었는지 잊어버리기 쉽습니다.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>"stash를 안 썼다면 이 상황을 어떻게 처리했을까요?" 스스로 답해보세요. (힌트: 임시로 커밋해두고
+        나중에 정리하는 방법도 있습니다 — 다음 모듈에서 그 정리법을 배웁니다.)</p>
+      </div>
+    </section>
+
+    <section class="module" id="g3">
+      <div class="module-head">
+        <span class="module-num mono">G3</span>
+        <h2 class="module-title">배포 직전 사고 수습</h2>
+      </div>
+      <p class="module-goal">시나리오: 배포 직전 저장소를 열어보니, 이미 오타 수정·디버그 로그·의미없는 테스트 커밋 2개가 지저분하게 쌓여있습니다. 배포 전에 정리합니다.</p>
+      <p class="module-repo">📁 <code class="mono">notice-board</code> 저장소에서 <span class="repo-branch">git checkout start/g3</span> — 오타 수정, debug.log, 테스트 커밋 2개가 이미 쌓인 지저분한 상태로 시작합니다</p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">commit --amend</span>
+        <span class="cmd-chip mono">reset</span> <span class="cmd-chip mono">rebase</span>
+        <span class="cmd-chip mono">rm</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>배포 전날 코드를 정리하는 상황입니다. <code class="mono">git checkout start/g3</code>로
+        이동한 다음 <code class="mono">git log --oneline</code>을 먼저 실행해서 지금 히스토리가
+        어떤 상태인지 확인해보세요. 최근 커밋 2개가 "테스트 커밋 1", "테스트 커밋 2"라는 의미없는
+        이름으로 쌓여있고, 그 전에는 debug.log가 커밋되어 있고, "오타 긴급 수정" 커밋도 하나
+        있습니다. "커밋 정리", "히스토리 깔끔하게", "테스트 파일 제거"는 실무에서 매번 나오는
+        요청입니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · commit --amend로 방금 커밋 고치기</div>
+        <p>가장 최근 커밋인 "테스트 커밋 2"는 사실 의미없는 이름입니다. 아직 아무에게도 공유하지
+        않았으니 <code class="mono">amend</code>로 메시지를 의미있게 고쳐봅니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline -1</span></span>
+<span class="ln"><span class="out">119ca04 테스트 커밋 2</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git commit --amend -m "화면 제목 표시 최종 확인"</span></span>
+<span class="ln"><span class="out">(새 커밋을 만들지 않고 직전 커밋의 메시지만 수정)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline -1</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-note">
+        <div class="beat-label">알아두기</div>
+        <p><code class="mono">amend</code>는 <b>아직 아무에게도 공유하지 않은</b> 가장 최근 커밋을 고칠 때만 씁니다.
+        이미 push해서 팀원이 받아간 커밋을 amend하면 rebase처럼 히스토리가 달라져 충돌의 원인이 됩니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · rm으로 불필요한 파일 제거하기</div>
+        <p>몇 커밋 전에 디버깅용 <code class="mono">debug.log</code> 파일이 실수로 커밋된 걸
+        발견했습니다. 지금이라도 제거합니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">ls</span></span>
+<span class="ln"><span class="out">README.md  debug.log  notice.html  style.css</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git rm debug.log</span></span>
+<span class="ln"><span class="out">rm 'debug.log'</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git commit -m "디버그 로그 제거"</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">3단계 · reset으로 의미없는 커밋 합치기</div>
+        <p>"테스트 커밋 1"과 방금 고친 "화면 제목 표시 최종 확인"은 사실 같은 작업의 일부였습니다.
+        <code class="mono">reset --soft</code>로 두 커밋을 하나로 합쳐봅니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline -4</span></span>
+<span class="ln"><span class="out">... 디버그 로그 제거</span></span>
+<span class="ln"><span class="out">... 화면 제목 표시 최종 확인</span></span>
+<span class="ln"><span class="out">... 테스트 커밋 1</span></span>
+<span class="ln"><span class="out">... 임시 디버그 로그</span></span>
+<span class="ln"></span>
+<span class="ln"><span class="comment"># 변경 내용은 유지하고 최근 2개 커밋만 합치고 싶을 때 (soft)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git reset --soft HEAD~2</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">(변경 내용은 staged 상태로 남아있음을 확인)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git commit -m "디버그 로그 제거 및 화면 제목 정리"</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">4단계 · rebase로 히스토리를 깔끔하게 정리하기</div>
+        <p>이제 남은 "테스트 커밋 1", "임시 디버그 로그", "오타 긴급 수정" 커밋들까지 하나로 합쳐
+        히스토리를 최종 정리합니다.</p>
+        <div class="code">
+<span class="ln"><span class="comment"># 최근 4개 커밋을 정리하고 싶을 때</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git rebase -i HEAD~4</span></span>
+<span class="ln"><span class="out">pick ... 긴 공지 항목 줄바꿈 스타일 (오타 주석 포함, 실습용)</span></span>
+<span class="ln"><span class="out">pick ... 오타 긴급 수정</span></span>
+<span class="ln"><span class="out hl">squash ... 테스트 커밋 1</span></span>
+<span class="ln"><span class="out hl">squash ... 디버그 로그 제거 및 화면 제목 정리</span></span>
+<span class="ln"><span class="comment"># 에디터에서 3, 4번째 줄을 'squash'(또는 s)로 바꾸고 저장 → 커밋 메시지 통합 화면에서 정리</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li><code class="mono">reset --hard</code>는 작업 내용까지 완전히 날립니다. 이번 실습에서는 안전한 <code class="mono">--soft</code>만 사용했습니다. <code class="mono">--hard</code>는 G5에서 reflog와 함께 다룹니다.</li>
+          <li>rebase 편집 화면(vim 등)이 열리면 당황할 수 있습니다. 저장하고 나가는 법은 <code class="mono">Esc</code> → <code class="mono">:wq</code> → Enter입니다.</li>
+          <li>이미 push해서 팀원과 공유된 커밋은 rebase로 히스토리를 바꾸면 안 됩니다. 이 원칙은 H3에서 다시 다룹니다.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p><code class="mono">git log --oneline</code>으로 정리된 히스토리를 확인해보세요.
+        커밋 개수는 줄었는데 코드 내용은 그대로인가요?</p>
+      </div>
+    </section>
+
+    <section class="module" id="g4">
+      <div class="module-head">
+        <span class="module-num mono">G4</span>
+        <h2 class="module-title">핫픽스 이식 — cherry-pick</h2>
+      </div>
+      <p class="module-goal">시나리오: hotfix 브랜치의 커밋 하나만 다른 배포 브랜치로 옮겨야 합니다.</p>
+      <p class="module-repo">📁 <code class="mono">notice-board</code> 저장소에서 <span class="repo-branch">git checkout start/g4</span> — cherry-pick 대상은 <span class="repo-branch">hotfix/notice-crash</span> 브랜치에 있습니다</p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">cherry-pick</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>실무에서 정말 자주 나오는 요청입니다 — "그 버그 수정 커밋 하나만 딱 배포 브랜치에도
+        반영해주세요." 브랜치 전체를 합치는 게 아니라, 커밋 하나만 콕 집어 옮기는 방법을 배웁니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 가져올 커밋 확인하기</div>
+        <p><code class="mono">hotfix/notice-crash</code>는 clone 직후엔 원격에만 있고 아직 내
+        로컬 브랜치로는 안 만들어진 상태입니다. 한 번 체크아웃해서 로컬 브랜치를 만들어둡니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch hotfix/notice-crash</span></span>
+<span class="ln"><span class="out">branch 'hotfix/notice-crash' set up to track 'origin/hotfix/notice-crash'.</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch start/g4</span></span>
+<span class="ln"><span class="comment"># hotfix 브랜치에서 이미 만든 버그 수정 커밋 하나를 확인</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log hotfix/notice-crash --oneline</span></span>
+<span class="ln"><span class="out">c7e2a10 공지 목록 빈 배열일 때 크래시 수정</span></span>
+<span class="ln"><span class="out">9f1b003 (관련 없는 이전 커밋)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · cherry-pick으로 커밋 하나만 이식하기</div>
+        <div class="code">
+<span class="ln"><span class="comment"># start/g4로 돌아와 그 커밋 하나만 콕 집어 가져오기 (이미 start/g4에 있다면 생략)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch start/g4</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git cherry-pick c7e2a10</span></span>
+<span class="ln"><span class="out">[start/g4 4b8f221] 공지 목록 빈 배열일 때 크래시 수정</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline -1</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>cherry-pick 중 충돌이 나면 G2에서 배운 방식과 똑같이 마커를 정리하고 <code class="mono">git cherry-pick --continue</code>로 이어가면 됩니다.</li>
+          <li>cherry-pick은 같은 변경 내용을 "복사"하는 것이라, 원본 커밋과는 다른 해시를 가진 새 커밋이 만들어집니다. 완전히 같은 커밋이 아니라는 점을 기억하세요.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p><code class="mono">git log --oneline</code>으로 cherry-pick된 커밋이 start/g4에 새 해시로 들어와
+        있는지 확인해보세요. hotfix 브랜치의 커밋과 해시가 같은가요, 다른가요?</p>
+      </div>
+    </section>
+
+    <section class="module" id="g4b">
+      <div class="module-head">
+        <span class="module-num mono">G4.5</span>
+        <h2 class="module-title">패치 파일로 코드 주고받기</h2>
+      </div>
+      <p class="module-goal">시나리오: 사내망이 막혀 있거나 상대가 아직 이 저장소에 접근 권한이 없어, GitHub 없이 "파일"로 코드 변경을 전달해야 합니다.</p>
+      <p class="module-repo">📁 <code class="mono">notice-board</code> 저장소에서 <span class="repo-branch">feature/badge</span>(G2에서 직접 만든 나의 브랜치, 패치 추출용) → <span class="repo-branch">start/g2</span>를 새로 clone한 사본(패치 적용용, 짝과 나눠서 진행)</p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">format-patch</span> <span class="cmd-chip mono">apply</span>
+        <span class="cmd-chip mono">am</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>GitHub PR이 당연해 보이지만, 실무에는 GitHub를 못 쓰는 순간이 있습니다 — 망분리된
+        폐쇄망, 아직 저장소 권한이 없는 외부 협력사, 리눅스 커널처럼 원래 메일링 리스트로 패치를
+        주고받는 프로젝트가 그렇습니다. 이럴 때 커밋을 "파일"로 뽑아서 메신저나 메일로 보내고,
+        받는 쪽은 그 파일을 다시 커밋으로 복원합니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · format-patch로 커밋을 파일로 뽑기</div>
+        <p>G2에서 직접 만든 <code class="mono">feature/badge</code> 브랜치로 돌아갑니다.</p>
+        <div class="code">
+<span class="ln"><span class="comment"># feature/badge 브랜치에서 만든 커밋 1개를 패치 파일로 추출</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch feature/badge</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git format-patch -1 HEAD</span></span>
+<span class="ln"><span class="out">0001-.patch</span></span>
+        </div>
+        <p>파일명이 <code class="mono">0001-알림-배지-스타일-추가.patch</code>처럼 한글이 그대로
+        남을 거라 예상했다면 조금 놀랄 수 있습니다 — Git은 파일명에서 한글(비-ASCII 문자)을
+        제거하기 때문에 실제로는 <code class="mono">0001-.patch</code>처럼 짧게 나옵니다.
+        커밋 메시지 자체는 패치 파일 <b>내용</b>에 그대로 들어있으니 걱정하지 않아도 됩니다.
+        이 <code class="mono">.patch</code> 파일을 메신저로 짝에게 보내보세요.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · am으로 패치를 커밋째 복원하기 (권장 방법)</div>
+        <p>짝에게 받은 패치 파일을 적용할 자리가 필요합니다. <code class="mono">feature/badge</code>가
+        갈라져 나온 지점인 <code class="mono">start/g2</code>를 기준으로 새 브랜치를 만들어
+        적용해봅니다 (badge 변경이 아직 없는 상태여야 패치가 깔끔하게 들어갑니다).</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch start/g2</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch -c apply-patch-test</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git am 0001-.patch</span></span>
+<span class="ln"><span class="out">Applying: 알림 배지 스타일 추가</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline -1</span></span>
+<span class="ln"><span class="out">(작성자, 커밋 메시지까지 그대로 살아있는 새 커밋 확인)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">3단계 · apply로 변경 내용만 적용해보기 (비교용)</div>
+        <p>같은 패치를 이번엔 <code class="mono">apply</code>로 적용해서 <code class="mono">am</code>과
+        무엇이 다른지 비교해봅니다. (2단계에서 만든 커밋과 겹치지 않도록 다시 <code class="mono">start/g2</code>에서 새 브랜치로 시작합니다.)</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch start/g2</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git switch -c apply-only-test</span></span>
+<span class="ln"><span class="comment"># 커밋 이력 없이 변경 내용만 워킹 디렉터리에 적용하고 싶을 때</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git apply 0001-.patch</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git status</span></span>
+<span class="ln"><span class="out">(변경 내용은 반영됐지만 커밋은 직접 해야 함 — 작성자 정보도 남지 않음)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-note">
+        <div class="beat-label">알아두기</div>
+        <p><code class="mono">am</code>은 커밋 이력(작성자, 메시지, 시간)까지 살려서 붙이고,
+        <code class="mono">apply</code>는 변경 내용만 워킹 디렉터리에 얹습니다. 대부분의 경우
+        <code class="mono">am</code>을 씁니다.</p>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li><code class="mono">am</code> 적용 중 충돌이 나면 <code class="mono">git am --show-current-patch</code>로 내용을 확인하고, 수정 후 <code class="mono">git am --continue</code>, 포기하려면 <code class="mono">git am --abort</code>를 씁니다.</li>
+          <li>패치 파일은 "그 시점 기준" 코드에만 깔끔하게 적용됩니다. 이미 badge 변경이 반영된 브랜치(예: <code class="mono">start/g2b</code> 이후)에 다시 적용하면 파일 내용이 안 맞아 실패합니다 — 반드시 badge 변경이 없는 <code class="mono">start/g2</code> 기준으로 적용하세요.</li>
+          <li>오늘날 실무에서는 GitHub PR이 이 방식을 대부분 대체했습니다. "언제 이 방식이 필요한지" 아는 게 목표이지, 매일 쓰라는 뜻은 아닙니다.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>짝과 패치 파일을 실제로 주고받아(메신저로 전송) 서로 <code class="mono">start/g2</code>에서
+        새 브랜치를 만들어 <code class="mono">git am</code>으로 상대의 커밋을 복원해보세요.</p>
+      </div>
+    </section>
+
+    <section class="module" id="g5">
+      <div class="module-head">
+        <span class="module-num mono">G5</span>
+        <h2 class="module-title">최후의 복구 — reflog</h2>
+      </div>
+      <p class="module-goal">시나리오: reset --hard로 커밋을 통째로 날려버렸습니다. 겉으로는 사라진 것처럼 보이지만 되살릴 수 있습니다.</p>
+      <p class="module-repo">📁 <code class="mono">notice-board</code> 저장소에서 <span class="repo-branch">git checkout start/g5</span></p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">reflog</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>오늘 마지막 안전망입니다. "Git은 어지간해선 안 지워진다"는 말을 직접 겪어봅니다.
+        이번엔 reset을 <code class="mono">--hard</code>로 써서 진짜로 커밋을 날려보고, reflog로
+        되살리는 것까지 해봅니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 일부러 커밋을 날려보기</div>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline</span></span>
+<span class="ln"><span class="out">4b8f221 공지 목록 빈 배열일 때 크래시 수정</span></span>
+<span class="ln"><span class="out">a1c0091 공지 제목 글자수 제한 60자로 변경</span></span>
+<span class="ln"></span>
+<span class="ln"><span class="comment"># 실수로 최근 2개 커밋을 통째로 날림 (작업 내용까지 삭제)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git reset --hard HEAD~2</span></span>
+<span class="ln"><span class="out">HEAD is now at ...(이전 커밋)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline</span></span>
+<span class="ln"><span class="out">(방금 그 2개 커밋이 사라진 것처럼 보입니다 — 당황하지 마세요)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · reflog로 되살리기</div>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git reflog</span></span>
+<span class="ln"><span class="out">e9d0a11 HEAD@{0}: reset: moving to HEAD~2</span></span>
+<span class="ln"><span class="out">4b8f221 HEAD@{1}: cherry-pick: 공지 목록 빈 배열일 때 크래시 수정</span></span>
+<span class="ln"><span class="out">a1c0091 HEAD@{2}: commit: 공지 제목 글자수 제한 60자로 변경</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git reset --hard 4b8f221</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline</span></span>
+<span class="ln"><span class="out">(사라진 것처럼 보였던 커밋 2개가 모두 복구됨을 확인)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>reflog는 <b>내 컴퓨터 안에서만</b> 유효한 안전망입니다. 저장소를 새로 clone하거나 시간이 많이 지나 만료되면(기본 90일) 사라질 수 있습니다.</li>
+          <li>reflog에 나오는 해시가 길어서 어떤 게 원하는 시점인지 헷갈릴 수 있습니다. 커밋 메시지와 시간을 함께 보고 골라내세요.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>"오늘 배운 것 중 <code class="mono">reset --hard</code> 전에 반드시 떠올려야 할 명령어는 무엇일까요?"
+        스스로 답해보세요. (답: reflog)</p>
+      </div>
+    </section>
+
+    <!-- ===================== GITHUB TRACK ===================== -->
+    <div class="track-banner github">
+      <span class="track-banner-icon mono">◆ GITHUB</span>
+      <div>
+        <p class="track-banner-title">원격 저장소와 협업</p>
+        <p class="track-banner-desc">여럿이 같은 저장소를 공유하는 상황을 가정합니다. 원격 연결, PR, 동시 편집 충돌, 릴리스까지 다룹니다.</p>
+      </div>
+    </div>
+
+    <section class="module github" id="h1">
+      <div class="module-head">
+        <span class="module-num mono">H1</span>
+        <h2 class="module-title">원격 저장소 연결</h2>
+      </div>
+      <p class="module-goal">시나리오: 로컬에서 만든 프로젝트를 처음으로 GitHub에 올리고, 팀원 저장소를 내려받아봅니다.</p>
+      <p class="module-repo">📁 내 <code class="mono">notice-board</code>를 push / 강사가 안내한 <code class="mono">team-menu</code> 저장소를 clone</p>
+      <p class="module-cmds">
+        <span class="cmd-chip github mono">remote</span> <span class="cmd-chip github mono">push</span>
+        <span class="cmd-chip github mono">clone</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>지금까지 쌓아온 notice-board 저장소를 처음으로 GitHub에 올려봅니다. 그리고 동료 입장이
+        되어 다른 사람의 저장소를 처음 내려받는 것도 해봅니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 내 저장소를 GitHub에 올리기</div>
+        <div class="code">
+<span class="ln"><span class="comment"># GitHub 웹에서 빈 저장소(notice-board) 생성 후</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git remote add origin https://github.com/&lt;내계정&gt;/notice-board.git</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git remote -v</span></span>
+<span class="ln"><span class="out">origin  https://github.com/.../notice-board.git (fetch)</span></span>
+<span class="ln"><span class="out">origin  https://github.com/.../notice-board.git (push)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git push -u origin main</span></span>
+<span class="ln"><span class="out">... main -&gt; main</span></span>
+<span class="ln"><span class="out">Branch 'main' set up to track 'origin/main'.</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · 동료 저장소 처음 받아보기</div>
+        <p>강사가 안내한 실습 저장소를 clone해봅니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git clone https://github.com/HackSung/team-menu.git</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">cd team-menu</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git remote -v</span></span>
+<span class="ln"><span class="out">(origin이 clone과 동시에 자동으로 설정된 것을 확인)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>HTTPS로 push할 때 비밀번호 입력이 거부될 수 있습니다. Personal Access Token 또는 <code class="mono">gh auth login</code> 설정이 미리 되어 있어야 합니다.</li>
+          <li><code class="mono">remote add</code>할 때 URL을 잘못 입력하는 실수가 흔합니다. <code class="mono">git remote -v</code>로 항상 확인하는 습관을 들이세요.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>GitHub 웹페이지를 새로고침해서 로컬에서 쌓은 커밋 히스토리가 그대로 올라갔는지 눈으로 확인해보세요.</p>
+      </div>
+    </section>
+
+    <section class="module github" id="h2">
+      <div class="module-head">
+        <span class="module-num mono">H2</span>
+        <h2 class="module-title">Fork &amp; PR 릴레이</h2>
+      </div>
+      <p class="module-goal">시나리오: 다른 팀이 관리하는 저장소에 기여자로 참여해 Pull Request를 올려봅니다.</p>
+      <p class="module-repo">📁 강사가 안내한 <code class="mono">roster</code> 저장소를 Fork</p>
+      <p class="module-cmds">
+        <span class="cmd-chip github mono">clone</span> <span class="cmd-chip mono">branch</span>
+        <span class="cmd-chip mono">checkout</span> <span class="cmd-chip mono">add</span>
+        <span class="cmd-chip mono">commit</span> <span class="cmd-chip github mono">push</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>이번엔 강사가 관리하는 <code class="mono">roster</code> 저장소에 각자 기여자로 참여합니다.
+        Fork로 내 계정에 사본을 만들고, 거기서 작업해서 원본 저장소에 PR을 보냅니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · Fork하고 clone하기</div>
+        <p>GitHub 웹에서 <b>Fork</b> 버튼을 눌러 본인 계정으로 복제한 다음, 로컬로 clone합니다.</p>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git clone https://github.com/&lt;내계정&gt;/roster.git</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">cd roster</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git branch add-my-profile</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git checkout add-my-profile</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · 프로필 작성하고 내 fork에 push하기</div>
+        <div class="code">
+<span class="ln"><span class="comment"># participants/본인이름.md 작성</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add participants/본인이름.md</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git commit -m "참가자 프로필 추가"</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git push -u origin add-my-profile</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">3단계 · PR 만들고 리뷰 받기</div>
+        <p>GitHub 웹에서 <b>Compare &amp; pull request</b> 버튼을 누르고, base 저장소가 강사의
+        원본 <code class="mono">roster</code>로 지정되어 있는지 확인한 다음 PR을 생성합니다.
+        옆 사람이 리뷰 코멘트를 남기면, 로컬에서 수정하고 같은 브랜치로 다시 push해보세요.
+        PR이 자동으로 갱신되는 걸 확인할 수 있습니다.</p>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>PR을 만들 때 base repo가 본인 fork로 잘못 지정되는 경우가 흔합니다. PR 생성 화면에서 대상 저장소를 꼭 확인하세요.</li>
+          <li>다른 사람과 이름이 같다면 <code class="mono">participants/이름-영문이니셜.md</code> 형식으로 파일명을 구분하세요.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>원본 <code class="mono">roster</code> 저장소의 PR 목록에서 내 PR이 올라와 있는지 확인해보세요.</p>
+      </div>
+    </section>
+
+    <section class="module github" id="h3">
+      <div class="module-head">
+        <span class="module-num mono">H3</span>
+        <h2 class="module-title">동시 작업 충돌 해결</h2>
+      </div>
+      <p class="module-goal">시나리오: 같은 파일을 두 사람이 동시에 고치다 push가 거부당합니다. 짝과 함께 진행합니다.</p>
+      <p class="module-cmds">
+        <span class="cmd-chip github mono">fetch</span> <span class="cmd-chip github mono">pull</span>
+        <span class="cmd-chip mono">merge</span> <span class="cmd-chip mono">rebase</span>
+      </p>
+
+      <table class="pairing">
+        <tr><th>역할</th><th>내용</th></tr>
+        <tr><td>진행 방식</td><td>2인 1조로 진행합니다</td></tr>
+        <tr><td>저장소</td><td><code class="mono">team-menu</code> (H1에서 이미 clone했습니다)</td></tr>
+      </table>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>실무에서 가장 흔한 순간입니다 — 동료가 나보다 먼저 push해버렸을 때. 당황하지 않고
+        fetch로 상황을 파악한 다음 pull이나 rebase로 합치는 순서를 몸에 익힙니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · fetch로 먼저 상황 파악하기</div>
+        <p>짝과 함께 <code class="mono">menu.md</code>의 <b>같은 줄 근처</b>에 메뉴 항목을 동시에 추가해보세요.
+        한 명이 먼저 push에 성공한 다음, 나머지 한 명이 아래를 진행합니다.</p>
+        <div class="code">
+<span class="ln"><span class="comment"># push 전에 원격 상황부터 확인하는 습관</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git fetch origin</span></span>
+<span class="ln"><span class="out">... main -&gt; origin/main</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log main..origin/main --oneline</span></span>
+<span class="ln"><span class="out">(상대방이 올린 커밋이 아직 내 브랜치엔 없는 것을 확인)</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">2단계 · pull(merge)로 충돌 해결하기</div>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git pull origin main</span></span>
+<span class="ln"><span class="out">CONFLICT (content): Merge conflict in menu.md</span></span>
+<span class="ln"><span class="comment"># 마커 직접 정리 후</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add menu.md</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git commit -m "Merge: 메뉴 항목 충돌 해결"</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git push origin main</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">3단계 · rebase로도 해결해보기 (역할 바꿔서 다시 재현)</div>
+        <div class="code">
+<span class="ln"><span class="comment"># 이번엔 병합 커밋 없이 깔끔한 히스토리를 원할 때</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git pull --rebase origin main</span></span>
+<span class="ln"><span class="out">CONFLICT (content): Merge conflict in menu.md</span></span>
+<span class="ln"><span class="comment"># 마커 정리 후</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add menu.md</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git rebase --continue</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git push origin main</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-note">
+        <div class="beat-label">알아두기</div>
+        <p>merge는 두 흐름이 만난 기록이 남고, rebase는 마치 처음부터 순서대로 작업한 것처럼
+        히스토리가 일직선이 됩니다. 팀 컨벤션에 따라 골라 쓰면 됩니다.</p>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>rebase 도중 겁이 나면 언제든 <code class="mono">git rebase --abort</code>로 안전하게 빠져나올 수 있습니다.</li>
+          <li><b>이미 push되어 팀원과 공유된 커밋은 rebase로 히스토리를 바꾸면 안 됩니다.</b> G3에서 짚었던 원칙을 여기서도 꼭 기억하세요.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>짝과 "나는 merge로 풀었는지 rebase로 풀었는지, 왜 그걸 골랐는지"를 한 문장으로 서로 설명해보세요.</p>
+      </div>
+    </section>
+
+    <section class="module github" id="h3b">
+      <div class="module-head">
+        <span class="module-num mono">H3.5</span>
+        <h2 class="module-title">이미 배포된 실수 되돌리기 — revert</h2>
+      </div>
+      <p class="module-goal">시나리오: team-menu에 잘못된 메뉴 항목을 실수로 push했는데, 이미 팀원이 pull까지 받아간 상태입니다.</p>
+      <p class="module-repo">📁 <code class="mono">team-menu</code> (H3에서 이미 clone·push한 저장소)</p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">revert</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>방금 H3에서 "이미 push된 커밋은 rebase로 히스토리를 바꾸면 안 된다"고 배웠습니다.
+        그럼 이미 팀원과 공유된 커밋에 문제가 있으면 어떻게 되돌릴까요? 여기서
+        <code class="mono">revert</code>가 등장합니다. reset처럼 히스토리를 지우는 게 아니라,
+        "되돌리는 내용을 담은 새 커밋"을 추가하는 방식입니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 실수로 push된 커밋 되돌리기</div>
+        <div class="code">
+<span class="ln"><span class="comment"># menu.md에 잘못된 메뉴("월요일은 굶기")를 실수로 추가하고 이미 push함</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git add menu.md &amp;&amp; git commit -m "월요일 메뉴 추가"</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git push origin main</span></span>
+<span class="ln"></span>
+<span class="ln"><span class="comment"># 짝이 이미 pull 받은 뒤 문제를 발견 → reset이 아니라 revert로 되돌림</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline -1</span></span>
+<span class="ln"><span class="out">a9f3c21 월요일 메뉴 추가</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git revert a9f3c21</span></span>
+<span class="ln"><span class="out">(에디터가 열리며 기본 메시지 "Revert \"월요일 메뉴 추가\"" 확인 → 저장하고 종료)</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git log --oneline -2</span></span>
+<span class="ln"><span class="out">f4e8b02 Revert "월요일 메뉴 추가"</span></span>
+<span class="ln"><span class="out">a9f3c21 월요일 메뉴 추가</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git push origin main</span></span>
+        </div>
+      </div>
+
+      <div class="beat beat-note">
+        <div class="beat-label">알아두기</div>
+        <p>히스토리에서 <code class="mono">a9f3c21</code>이 사라진 게 아니라, 그 내용을 되돌리는
+        새 커밋 <code class="mono">f4e8b02</code>가 <b>추가</b>됐다는 점이 reset과 결정적으로 다릅니다.
+        짝은 그냥 pull만 하면 되고, 히스토리가 바뀐 것 때문에 당황할 일이 없습니다.</p>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li>revert 커밋 메시지 편집 화면(vim 등)이 열리면 G3에서 배운 것처럼 <code class="mono">Esc</code> → <code class="mono">:wq</code> → Enter로 저장하고 나가면 됩니다.</li>
+          <li>reset과 revert를 헷갈리기 쉽습니다. <b>reset은 아직 아무도 안 본 내 방 정리</b>, <b>revert는 이미 남에게 보여준 것을 취소하는 공식 정정 공지</b>라고 기억하면 구분이 쉽습니다.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>"reset과 revert 중, 이미 push해서 팀원과 공유된 커밋에 써도 안전한 건 어느 쪽일까요?"
+        스스로 답해보세요. (답: revert)</p>
+      </div>
+    </section>
+
+    <section class="module github" id="h4">
+      <div class="module-head">
+        <span class="module-num mono">H4</span>
+        <h2 class="module-title">릴리스 태깅</h2>
+      </div>
+      <p class="module-goal">시나리오: 오늘 작업한 내용을 v1.0.0으로 릴리스하고 태그를 원격에 공유해봅니다.</p>
+      <p class="module-repo">📁 각자의 <code class="mono">notice-board</code></p>
+      <p class="module-cmds">
+        <span class="cmd-chip mono">tag</span> <span class="cmd-chip github mono">push</span>
+      </p>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">이번 모듈에서 할 일</div>
+        <p>마지막으로 오늘 완성한 버전에 이름표를 붙여봅니다. 실무에서 배포 시점마다 태그를 남기면,
+        나중에 "그때 그 버전"을 정확히 다시 찾을 수 있습니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">1단계 · 태그 만들고 push하기</div>
+        <div class="code">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git tag -a v1.0.0 -m "워크숍 완주 버전"</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git tag</span></span>
+<span class="ln"><span class="out">v1.0.0</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="cmd">git push origin v1.0.0</span></span>
+<span class="ln"><span class="out">... -&gt; v1.0.0</span></span>
+        </div>
+        <p>GitHub 웹에서 Releases 탭에 들어가 태그를 기반으로 릴리스 노트를 작성해볼 수도 있습니다.</p>
+      </div>
+
+      <div class="beat beat-warn">
+        <div class="beat-label">주의사항</div>
+        <ul>
+          <li><code class="mono">git push</code>만으로는 태그가 올라가지 않습니다. 태그는 <code class="mono">git push origin &lt;태그이름&gt;</code> 또는 <code class="mono">--tags</code> 옵션으로 별도 push해야 합니다.</li>
+        </ul>
+      </div>
+
+      <div class="beat beat-check">
+        <div class="beat-label">확인해보기</div>
+        <p>GitHub 저장소의 <b>Tags</b> 메뉴에서 v1.0.0이 보이는지 확인해보세요.</p>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <section class="module" id="wrap">
+      <div class="module-head">
+        <h2 class="module-title">마무리 정리</h2>
+      </div>
+
+      <div class="beat beat-intro">
+        <div class="beat-label">오늘 배운 것</div>
+        <p>Git 파트에서는 혼자 작업하며 히스토리를 쌓고, 실수를 되돌리고, 핫픽스를 이식하는 법을,
+        GitHub 파트에서는 여럿이 같은 저장소를 두고 협업하는 법을 다뤘습니다. 30개 명령어를 다
+        써봤다는 것보다, 각 명령어가 "어떤 상황에서" 쓰이는지 감이 잡혔다면 오늘 목표는 달성입니다.</p>
+      </div>
+
+      <div class="beat beat-do">
+        <div class="beat-label">더 공부하고 싶다면</div>
+        <ul>
+          <li>오늘 만든 개인 저장소와 조별 저장소를 다시 열어보며 복습해보세요.</li>
+          <li>추가 학습 자료: <a href="https://git-scm.com/book/ko/v2" target="_blank" rel="noopener noreferrer">Pro Git 책 (무료, 한국어 번역)</a>, <a href="https://learn.github.com/skills" target="_blank" rel="noopener noreferrer">GitHub Skills 인터랙티브 코스</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>
