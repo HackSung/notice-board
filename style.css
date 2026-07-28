@@ -1,3 +1,7 @@
+:root {
+  --dark-bg: #1a1a1a;
+}
+
 body {
   font-family: sans-serif;
   max-width: 640px;
