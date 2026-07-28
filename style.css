@@ -22,6 +22,7 @@ h1 {
 }
 
 .notice-list li {
+  /* 여릉 휴가 공지처럼 긴 항목은 자동 줄바꿈 */
   padding: 10px 0;
   border-bottom: 1px solid #ddd;
 }
